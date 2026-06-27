@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useNotification } from "./Notification";
 import { apiClient } from "@/lib/api-client";
@@ -25,6 +26,7 @@ export default function VideoUploadForm() {
   const [loading, setLoading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const { showNotification } = useNotification();
+  const router = useRouter();
 
   const {
     register,
@@ -60,14 +62,10 @@ export default function VideoUploadForm() {
 
     try {
       await apiClient.createVideo(data);
-      showNotification("Video published successfully!", "success");
-
-      // Reset form after successful submit
-      setValue("title", "");
-      setValue("description", "");
-      setValue("videoUrl", "");
-      setValue("thumbnailUrl", "");
-      setUploadProgress(0);
+      showNotification("Video published successfully! 🎬", "success");
+      
+      // Redirect to the home page feed
+      router.push("/");
     } catch (error) {
       showNotification(
         error instanceof Error ? error.message : "Failed to publish video",
@@ -79,19 +77,22 @@ export default function VideoUploadForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       {/* Title */}
       <div className="form-control">
-        <label className="label">Title</label>
+        <label className="label py-1">
+          <span className="label-text font-semibold text-base-content/75">Reel Title</span>
+        </label>
         <input
           type="text"
-          className={`input input-bordered ${
-            errors.title ? "input-error" : ""
+          placeholder="Give your reel a catchy title..."
+          className={`input input-bordered w-full focus:input-primary transition-all duration-200 rounded-xl ${
+            errors.title ? "input-error border-error" : ""
           }`}
           {...register("title", { required: "Title is required" })}
         />
         {errors.title && (
-          <span className="text-error text-sm mt-1">
+          <span className="text-error text-xs mt-1 font-medium">
             {errors.title.message}
           </span>
         )}
@@ -99,54 +100,67 @@ export default function VideoUploadForm() {
 
       {/* Description */}
       <div className="form-control">
-        <label className="label">Description</label>
+        <label className="label py-1">
+          <span className="label-text font-semibold text-base-content/75">Description</span>
+        </label>
         <textarea
-          className={`textarea textarea-bordered h-24 ${
-            errors.description ? "textarea-error" : ""
+          placeholder="Describe your video, add tags..."
+          className={`textarea textarea-bordered w-full h-28 focus:textarea-primary transition-all duration-200 rounded-xl ${
+            errors.description ? "textarea-error border-error" : ""
           }`}
           {...register("description", {
             required: "Description is required",
           })}
         />
         {errors.description && (
-          <span className="text-error text-sm mt-1">
+          <span className="text-error text-xs mt-1 font-medium">
             {errors.description.message}
           </span>
         )}
       </div>
 
-      {/* Video Upload */}
+      {/* Video Upload Component */}
       <div className="form-control">
-        <label className="label">Upload Video</label>
-        <FileUpload
-          fileType="video"
-          onSuccess={handleUploadSuccess}
-          onProgress={handleUploadProgress}
-        />
+        <label className="label py-1">
+          <span className="label-text font-semibold text-base-content/75">Select Video File</span>
+        </label>
+        <div className="border-2 border-dashed border-base-content/20 rounded-2xl p-4 bg-base-200/30 hover:border-primary/50 transition-colors">
+          <FileUpload
+            fileType="video"
+            onSuccess={handleUploadSuccess}
+            onProgress={handleUploadProgress}
+          />
+        </div>
 
         {uploadProgress > 0 && (
-          <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
-            <div
-              className="bg-primary h-2.5 rounded-full transition-all duration-300"
-              style={{ width: `${uploadProgress}%` }}
-            />
+          <div className="mt-4 space-y-1">
+            <div className="flex justify-between text-xs font-semibold">
+              <span className="text-base-content/60">Uploading file...</span>
+              <span className="text-primary">{uploadProgress}%</span>
+            </div>
+            <div className="w-full bg-base-200 rounded-full h-2 overflow-hidden border border-base-content/5">
+              <div
+                className="bg-gradient-to-r from-primary to-secondary h-full rounded-full transition-all duration-200"
+                style={{ width: `${uploadProgress}%` }}
+              />
+            </div>
           </div>
         )}
       </div>
 
-      {/* Submit */}
+      {/* Submit Button */}
       <button
         type="submit"
-        className="btn btn-primary btn-block"
+        className="btn btn-primary w-full gap-2 rounded-xl mt-4 shadow-lg shadow-primary/25 hover:shadow-primary/35 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200"
         disabled={loading || !uploadProgress}
       >
         {loading ? (
           <>
             <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            Publishing Video...
+            Publishing Reel...
           </>
         ) : (
-          "Publish Video"
+          "Publish Reel"
         )}
       </button>
     </form>

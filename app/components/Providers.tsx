@@ -14,7 +14,7 @@ export default function Providers({
 }) {
   return (
     <SessionProvider refetchInterval={5 * 60}>
-      <ImageKitProvider urlEndpoint={urlEndpoint} publicKey={publicKey}>
+      <ImageKitProvider urlEndpoint={urlEndpoint}>
         <NotificationProvider>
           {children}
         </NotificationProvider>

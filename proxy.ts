@@ -19,11 +19,6 @@ export default withAuth(proxy, {
         return true;
       }
 
-      // Public routes
-      if (pathname === "/" || pathname.startsWith("/api/videos")) {
-        return true;
-      }
-
       // Everything else needs login
       return !!token;
     },
