@@ -14,12 +14,12 @@ if (!cached) {
 
 export async function connectionToDatabase() {
   if (cached.conn) {
-    console.log("⚡ Using existing MongoDB connection (cached).");
+    console.log("Using existing MongoDB connection (cached).");
     return cached.conn;
   }
 
   if (!cached.promise) {
-    console.log("🔌 Creating new MongoDB connection...");
+    console.log("Creating new MongoDB connection...");
 
     const opts = {
       bufferCommands: true,
